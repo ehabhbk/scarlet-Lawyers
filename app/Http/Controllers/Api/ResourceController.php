@@ -260,7 +260,16 @@ class ResourceController extends Controller
         $rules = [];
         foreach ($spec['rules'] as $field => $rule) {
             $rules[$field] = is_array($rule)
-                ? array_map(fn ($r) => is_string($r) && str_starts_with($r, 'unique:') ? preg_replace('/,(' . $id . ')?$/', ',' . $id, $r) : $r, $rule)
+                ? array_map(function ($r) use ($id) {
+                    if (! is_string($r) || ! str_starts_with($r, 'unique:')) {
+                        return $r;
+                    }
+                    $parts = explode(',', $r);
+                    $parts[2] = (string) $id;
+                    $parts[3] = $parts[3] ?? 'id';
+
+                    return implode(',', array_slice($parts, 0, 4));
+                }, $rule)
                 : $rule;
         }
         if ($this->resource === 'users' && isset($rules['password'])) {
