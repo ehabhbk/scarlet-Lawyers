@@ -1,59 +1,90 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SCARLET — إدارة مكتب المحاماة (Backend)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+واجهة خلفية بلارافل 12 لإدارة مكتب محاماة عربي (RTL): القضايا، الموكلون، المحامون، الجلسات، الأحكام، العقود، الوكالات، المحاسبة المزدوجة، الصلاحيات، والتقارير.
 
-## About Laravel
+## المتطلبات
+- PHP 8.2+ (مع امتدادات `mbstring`, `pdo_mysql`, `bcmath`, `fileinfo`, `dom`)
+- Composer 2
+- MySQL 8+ أو MariaDB 10.4+
+- PHP 8.2.4 / MariaDB 10.4 وُثّقت محلياً على XAMPP
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## التثبيت والتشغيل
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+اضبط اتصال قاعدة البيانات في `.env`:
 
-## Learning Laravel
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=lawyers
+DB_USERNAME=root
+DB_PASSWORD=
+FRONTEND_URL=http://localhost:5173
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+ثم شغّل الترحيل والبذر الأساسي (آمن للإنتاج: ينشئ الأدوار والصلاحيات وشجرة الحسابات والمستخدم الإداري فقط):
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-## Laravel Sponsors
+### البيانات التجريبية (بيئة التطوير فقط)
+البذر التجريبي محمي بشرط `LegalCase::exists()` لمنع تكراره أو تلوث بيانات الإنتاج. لإعادة تعيين البيانات التجريبية:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+php artisan migrate:fresh --force
+php artisan db:seed --class=DemoDataSeeder --force
+```
 
-### Premium Partners
+> `php artisan db:seed --force` وحده لا يحمّل البيانات التجريبية.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### حسابات الدخول التجريبية
+| الدور | البريد | كلمة المرور |
+|---|---|---|
+| Super Admin | `admin@scarlet.local` | `Admin@12345` |
+| Office Manager / Lawyer ×3 / Accountant / Secretary / Receptionist / Viewer | `manager@scarlet.local`, `lawyer1@scarlet.local`, `lawyer2@scarlet.local`, `lawyer3@scarlet.local`, `accountant@scarlet.local`, `secretary@scarlet.local`, `reception@scarlet.local`, `viewer@scarlet.local` | `Demo@12345` |
 
-## Contributing
+## الاختبارات وفحص الجودة
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan test --compact
+php scripts/check_relations.php
+php scripts/check_withs.php
+```
 
-## Code of Conduct
+تغطي الاختبارات المصادقة، عزل المحامين وصلاحيات RBAC، سلامة القيود المزدوجة (التوازن، منع الترحيل المزدوج، منع تعديل المرحّل، العكس التصحيحي، الفترات المغلقة)، وسير عمل القضايا والجلسات.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## البنية والمستندات
+- `docs/ARCHITECTURE.md` — البنية العامة، الخدمات، القواعد التجارية
+- `docs/ERD.md` — مخطط الكيانات (Mermaid) وحصر الجداول الـ 44
+- `routes/api.php` — جميع نقاط `/api/v1` (مصادقة Sanctum)
+- `app/Http/Controllers/Api/ResourceRegistry.php` — مواصفات الموارد العامة (35 مورداً)، التحقق، الفلاتر، الـ eager loads
+- `app/Services/AccountingService.php` — الترحيل المزدوج المركزي
+- `app/Services/AccessService.php` — نطاق القضايا وعزل بيانات المحامين
+- `app/Support/PdfSupport.php` — تضمين خط Tahoma العربي في PDF وطبعات HTML
 
-## Security Vulnerabilities
+## قواعد تجارية أساسية
+- رمز القضية فريد (`PREFIX-YYYY-0001`) عبر `CodeGenerator` مع `lockForUpdate`؛ يمكن إدخال رمز صريح فريد.
+- الجلسة تتطلب قضية؛ الجلسة المقترحة لا تُؤكّد تلقائياً.
+- كل مبلغ مالي مرتبط بمرجع؛ القيود المرحّلة غير قابلة للتعديل وتُعكس بقيد تصحيحي فقط.
+- يمنع حذف قضية لها قيود مالية أو مستندات؛ الحذف المنطقي (soft delete) مع مسار استعادة.
+- فصل أتعاب المكتب عن مصروفات المحكمة عن تحصيلات الموكلين.
+- العمليات الحساسة تُسجّل في `audit_logs`؛ عزل المحامين مفعل ما لم يملك المستخدم `cases.view_all`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## التصدير والطباعة
+- تقارير `/api/v1/reports/{report}?format=xlsx|csv|pdf` (14 تقريراً) مع تضمين الخط العربي.
+- تصدير الموارد `/api/v1/{resource}?export=xlsx|csv`.
+- طباعة محضر الجلسة `/api/v1/hearings/{id}/print`.
+- تحميل المستندات بعد التحقق من الصلاحية `/api/v1/documents/{id}/download` (تُخزّن على القرص `private`).
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## الجدولة والإشعارات
+- `php artisan schedule:work` لتشغيل التذكيرات الدورية.
+- `php artisan queue:work` لمعالجة الإشعارات والمهام في الخلفية (`QUEUE_CONNECTION=database`).
